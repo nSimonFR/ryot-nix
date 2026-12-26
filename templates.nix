@@ -47,7 +47,7 @@ stdenv.mkDerivation (finalAttrs: {
   offlineCache = fetchYarnBerryDeps {
     inherit (finalAttrs) src;
     missingHashes = ./missing-hashes.json;
-    hash = "sha256-gEs8cgqnLzg2/b/9TwjmGFTD4cslF8yXDqs9lddL1SY=";
+    hash = "sha256-Yxedtp1tMrLmpER2LwYGQAR2rLB6nLDndvyXLXnmp+0=";
   };
 
   postPatch = ''
