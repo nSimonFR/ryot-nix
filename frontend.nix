@@ -37,18 +37,21 @@ let
   # existing resolutions stay valid — and 4.14.1 now sees a current lockfile and
   # installs fully offline. The anchor (line after `__metadata:`) avoids touching
   # any package whose version happens to be `8`.
-  lockV9Src = applyPatches {
+  # 2026-12: nixpkgs' yarn-berry_4 is now 4.19, which expects lockfile version 10
+  # and fails on 9 ("expects lockfile version 10, but found lockfile version 9"),
+  # so the label moved to 10. Keep it at the version nixpkgs' yarn expects.
+  lockRelabelledSrc = applyPatches {
     inherit src;
-    name = "ryot-src-lock-v9";
+    name = "ryot-src-lock-v10";
     postPatch = ''
-      sed -i '/^__metadata:/{n;s/^  version: 8$/  version: 9/}' yarn.lock
+      sed -i '/^__metadata:/{n;s/^  version: 8$/  version: 10/}' yarn.lock
     '';
   };
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "ryot-frontend";
   inherit version;
-  src = lockV9Src;
+  src = lockRelabelledSrc;
 
   # The config hook validates $missingHashes (a derivation-level var) against the
   # copy baked into offlineCache, so it must be set here too — not only inside
@@ -56,14 +59,14 @@ stdenv.mkDerivation (finalAttrs: {
   missingHashes = ./missing-hashes.json;
 
   offlineCache = fetchYarnBerryDeps {
-    inherit (finalAttrs) src; # the v9-relabelled tree, so the config hook's
+    inherit (finalAttrs) src; # the relabelled tree, so the config hook's
     # source-vs-offline yarn.lock consistency check passes.
     # Platform-specific optional binaries (e.g. @biomejs/cli-darwin-arm64,
     # @rollup/rollup-*, esbuild-*) have no self-describing hash in yarn.lock, so
     # the fetcher needs them supplied. Regenerate on bump with:
     #   yarn-berry-fetcher missing-hashes yarn.lock > missing-hashes.json
     missingHashes = ./missing-hashes.json;
-    hash = "sha256-gEs8cgqnLzg2/b/9TwjmGFTD4cslF8yXDqs9lddL1SY="; # offline output embeds the v9 yarn.lock
+    hash = "sha256-gEs8cgqnLzg2/b/9TwjmGFTD4cslF8yXDqs9lddL1SY="; # offline output embeds the relabelled yarn.lock
   };
 
   # Drop the yarnPath launcher pin so the nixpkgs yarn (offline-patched) is used
