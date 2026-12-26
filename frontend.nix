@@ -66,7 +66,7 @@ stdenv.mkDerivation (finalAttrs: {
     # the fetcher needs them supplied. Regenerate on bump with:
     #   yarn-berry-fetcher missing-hashes yarn.lock > missing-hashes.json
     missingHashes = ./missing-hashes.json;
-    hash = "sha256-gEs8cgqnLzg2/b/9TwjmGFTD4cslF8yXDqs9lddL1SY="; # offline output embeds the relabelled yarn.lock
+    hash = "sha256-Yxedtp1tMrLmpER2LwYGQAR2rLB6nLDndvyXLXnmp+0="; # offline output embeds the relabelled yarn.lock
   };
 
   # Drop the yarnPath launcher pin so the nixpkgs yarn (offline-patched) is used
