@@ -25,20 +25,20 @@
 let
   inherit (yarn-berry_4) fetchYarnBerryDeps yarnBerryConfigHook;
 
-  # Same v8→v9 lockfile relabel as frontend.nix (see the rationale there): lets
+  # Same lockfile relabel (v8→v10) as frontend.nix (see the rationale there): lets
   # nixpkgs' yarn 4.14.1 install fully offline instead of a network re-resolve.
-  lockV9Src = applyPatches {
+  lockRelabelledSrc = applyPatches {
     inherit src;
-    name = "ryot-src-lock-v9-templates";
+    name = "ryot-src-lock-v10-templates";
     postPatch = ''
-      sed -i '/^__metadata:/{n;s/^  version: 8$/  version: 9/}' yarn.lock
+      sed -i '/^__metadata:/{n;s/^  version: 8$/  version: 10/}' yarn.lock
     '';
   };
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "ryot-email-templates";
   inherit version;
-  src = lockV9Src;
+  src = lockRelabelledSrc;
 
   missingHashes = ./missing-hashes.json;
 
