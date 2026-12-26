@@ -30,6 +30,7 @@
   makeRustPlatform,
   rust-bin,
   pkg-config,
+  zstd,
   src,
   version,
   templates,
@@ -60,6 +61,9 @@ rustPlatform.buildRustPackage {
   '';
 
   nativeBuildInputs = [ pkg-config ];
+  # 10.7 pulls in zstd-sys, which links the system libzstd found through
+  # pkg-config (its build script panics when libzstd.pc is missing).
+  buildInputs = [ zstd ];
 
   # No tests in the release build path; the workspace test suite needs a live DB.
   doCheck = false;
