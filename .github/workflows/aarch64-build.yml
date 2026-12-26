@@ -1,0 +1,35 @@
+name: aarch64 build
+
+# nic-os runs Ryot on the rpi5 (aarch64-linux), but renovate.yml runs on x86_64
+# and builds nothing. This check builds Ryot on a native arm64 runner against
+# the nixpkgs nic-os main has locked (nic-os imports this flake with
+# `inputs.nixpkgs.follows`), so a wrong hash or an upstream build change fails
+# the PR instead of nic-os's `build rpi5`. The yarn offline cache builds first:
+# on a hash mismatch, copy its `got:` hash into frontend.nix and templates.nix.
+
+on:
+  pull_request:
+    paths: ["*.nix", "flake.lock", "missing-hashes.json", "ci/**", ".github/workflows/aarch64-build.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@main
+      - name: Read nic-os's nixpkgs
+        id: nixpkgs
+        run: |
+          rev=$(curl -fsSL https://raw.githubusercontent.com/nSimonFR/nic-os/main/flake.lock \
+            | jq -r '.nodes[.nodes.root.inputs.nixpkgs].locked.rev')
+          echo "rev=$rev" >> "$GITHUB_OUTPUT"
+      - name: Build the yarn offline cache
+        run: |
+          nix build -L --no-link --override-input nixpkgs "github:NixOS/nixpkgs/${{ steps.nixpkgs.outputs.rev }}" \
+            .#packages.aarch64-linux.ryot-frontend.offlineCache
+      - name: Build Ryot (aarch64-linux)
+        run: |
+          nix build -L --no-link --override-input nixpkgs "github:NixOS/nixpkgs/${{ steps.nixpkgs.outputs.rev }}" \
+            .#packages.aarch64-linux.ryot
