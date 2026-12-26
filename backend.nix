@@ -11,8 +11,8 @@
 #   openssl buildInput and no OPENSSL_* env needed.
 # - The lone build.rs (crates/utils/env) just calls dotenv_build::output, which
 #   emits cargo directives and tolerates a missing .env → no build-time config.
-# - Allocator is tikv-jemallocator (jemalloc vendored & built by the crate; the
-#   stdenv C toolchain covers it).
+# - Allocator is tikv-jemallocator, linked against nixpkgs' rust-jemalloc-sys
+#   (see buildInputs).
 # - DB migrations are embedded (crates/migrations, sea-orm-migration) and run at
 #   startup, so there is nothing DB-related at build time.
 # - Release profile sets lto=true + codegen-units=1 (upstream Cargo.toml): the
@@ -30,6 +30,7 @@
   makeRustPlatform,
   rust-bin,
   pkg-config,
+  rust-jemalloc-sys,
   zstd,
   src,
   version,
@@ -61,9 +62,15 @@ rustPlatform.buildRustPackage {
   '';
 
   nativeBuildInputs = [ pkg-config ];
-  # 10.7 pulls in zstd-sys, which links the system libzstd found through
-  # pkg-config (its build script panics when libzstd.pc is missing).
-  buildInputs = [ zstd ];
+  # nixpkgs' cargo setup hook now forces system libraries for -sys crates: it
+  # sets ZSTD_SYS_USE_PKG_CONFIG=1 and points JEMALLOC_OVERRIDE at a sentinel
+  # path that doesn't exist, so the vendored copies no longer build. Supply both:
+  # libzstd through pkg-config, and rust-jemalloc-sys (jemalloc with the _rjem_
+  # prefix tikv-jemalloc-sys expects), whose setup hook sets JEMALLOC_OVERRIDE.
+  buildInputs = [
+    rust-jemalloc-sys
+    zstd
+  ];
 
   # No tests in the release build path; the workspace test suite needs a live DB.
   doCheck = false;
