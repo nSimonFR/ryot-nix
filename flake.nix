@@ -28,12 +28,12 @@
 
           # Single source of truth for the upstream tag + tarball, shared by the
           # backend (Rust) and frontend (Node) derivations so they never drift.
-          version = "10.7.2";
+          version = "11.1.0";
           src = pkgs.fetchFromGitHub {
             owner = "IgnisDa";
             repo = "ryot";
             rev = "v${version}";
-            hash = "sha256-PUEBp5mEFc7Hylcj48cZ7gwaVh8bgAC+pqf+p0iXIU4=";
+            hash = "sha256-GC81dtkI5q7d5cEIAzBUVRscoEOn9mj4DH2BJuFS4qo=";
           };
 
           templates = pkgs.callPackage ./templates.nix { inherit src version; };
